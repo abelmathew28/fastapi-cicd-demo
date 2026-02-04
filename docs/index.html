@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FastAPI CI/CD Demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #0f172a;
+        --muted: #475569;
+        --accent: #0ea5e9;
+        --surface: #ffffff;
+        --shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #f8fafc 0%, #e2e8f0 50%, #cbd5f5 100%);
+        color: var(--ink);
+      }
+      header {
+        padding: 28px 32px;
+        background: #0f172a;
+        color: #f8fafc;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+      }
+      header span {
+        font-weight: 400;
+        opacity: 0.75;
+        display: block;
+        margin-top: 6px;
+      }
+      main {
+        padding: 24px 32px 64px;
+        display: grid;
+        gap: 24px;
+      }
+      .card {
+        background: var(--surface);
+        border-radius: 18px;
+        padding: 20px 22px;
+        box-shadow: var(--shadow);
+      }
+      .card h2 {
+        margin: 0 0 12px;
+      }
+      .controls {
+        display: grid;
+        gap: 12px;
+      }
+      label {
+        font-weight: 600;
+      }
+      input[type="text"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #cbd5f5;
+        font-size: 14px;
+      }
+      button {
+        border: none;
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #1e293b;
+      }
+      pre {
+        margin: 0;
+        padding: 12px;
+        background: #0f172a;
+        color: #f8fafc;
+        border-radius: 12px;
+        overflow: auto;
+      }
+      .actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (max-width: 768px) {
+        main {
+          padding: 20px 18px 48px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      FastAPI CI/CD Demo
+      <span>GitHub Pages UI + OpenAPI docs</span>
+    </header>
+    <main>
+      <section class="card">
+        <h2>Live API Demo</h2>
+        <p class="hint">
+          GitHub Pages cannot host the API itself. Point this UI at a running instance
+          (local or container) and click the actions.
+        </p>
+        <div class="controls">
+          <label for="apiBase">API Base URL</label>
+          <input id="apiBase" type="text" value="http://127.0.0.1:8000" />
+          <div class="actions">
+            <button id="healthBtn">GET /health</button>
+            <button id="listBtn" class="secondary">GET /api/v1/items</button>
+            <button id="createBtn">POST /api/v1/items</button>
+          </div>
+        </div>
+        <h3>Response</h3>
+        <pre id="output">Waiting for action...</pre>
+      </section>
+
+      <section class="card">
+        <h2>OpenAPI Docs</h2>
+        <redoc spec-url="openapi.json"></redoc>
+      </section>
+    </main>
+
+    <script>
+      const output = document.getElementById("output");
+      const apiBase = document.getElementById("apiBase");
+
+      const request = async (path, options = {}) => {
+        output.textContent = "Loading...";
+        try {
+          const response = await fetch(`${apiBase.value}${path}`, {
+            headers: { "Content-Type": "application/json" },
+            ...options,
+          });
+          const body = await response.json();
+          output.textContent = JSON.stringify({
+            status: response.status,
+            data: body,
+          }, null, 2);
+        } catch (err) {
+          output.textContent = `Error: ${err}`;
+        }
+      };
+
+      document.getElementById("healthBtn").addEventListener("click", () => request("/health"));
+      document.getElementById("listBtn").addEventListener("click", () => request("/api/v1/items"));
+      document.getElementById("createBtn").addEventListener("click", () =>
+        request("/api/v1/items", {
+          method: "POST",
+          body: JSON.stringify({ name: "from-pages" }),
+        })
+      );
+    </script>
+    <script src="https://cdn.redoc.ly/redoc/latest/bundles/redoc.standalone.js"></script>
+  </body>
+</html>
